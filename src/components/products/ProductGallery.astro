@@ -12,19 +12,32 @@ const { images = [], altPrefix = 'Product image' } = Astro.props;
 if (images.length === 0) {
   return null;
 }
+
+// Slice to maximum of 3 images as requested
+const displayImages = images.slice(0, 3);
 ---
 
-<div class="mt-16 w-full">
-  <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 sm:gap-6 space-y-4 sm:space-y-6">
-    {images.map((img, index) => (
-      <div class="break-inside-avoid">
-        <div class="group relative overflow-hidden rounded-xl cursor-zoom-in bg-secondary/10 gallery-item shadow-sm hover:shadow-md transition-shadow">
+<div class="mt-16 w-full relative group/gallery">
+  <!-- Prev/Next buttons for desktop navigation -->
+  <button id="slide-prev" class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-[#e6e2da] shadow-md flex items-center justify-center text-[#3d4536] hover:bg-[#3d4536] hover:text-white transition-all cursor-pointer opacity-0 md:group-hover/gallery:opacity-100 transition-opacity duration-300">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  
+  <button id="slide-next" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-[#e6e2da] shadow-md flex items-center justify-center text-[#3d4536] hover:bg-[#3d4536] hover:text-white transition-all cursor-pointer opacity-0 md:group-hover/gallery:opacity-100 transition-opacity duration-300">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <!-- Slider track with CSS scroll snap -->
+  <div id="gallery-track" class="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-none scroll-smooth pb-4 px-1">
+    {displayImages.map((img, index) => (
+      <div class="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.33%-16px)] shrink-0 snap-start snap-always">
+        <div class="group relative overflow-hidden border border-[#e6e2da] bg-[#f4f2ee] cursor-zoom-in gallery-item rounded-2xl shadow-sm hover:shadow-md transition-shadow aspect-[3/4]">
           <Image
             src={img}
             alt={`${altPrefix} - View ${index + 1}`}
             width={1200}
             height={1600}
-            class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-105"
+            class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-103"
             loading={index < 2 ? "eager" : "lazy"}
             fetchpriority={index === 0 ? "high" : "auto"}
           />
@@ -46,20 +59,18 @@ if (images.length === 0) {
 </dialog>
 
 <script>
-  // Script runs on client side
-  function setupLightbox() {
+  function setupGallery() {
     const galleryItems = document.querySelectorAll('.gallery-item img');
     const lightbox = document.getElementById('lightbox') as HTMLDialogElement;
     const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
     const closeBtn = document.getElementById('lightbox-close');
 
+    // Lightbox modal logic
     if (lightbox && lightboxImg) {
-      // Fix for dialog flex display when open
       lightbox.addEventListener('show', () => {
         lightbox.style.display = 'flex';
       });
 
-      // Open Lightbox
       galleryItems.forEach(img => {
         img.addEventListener('click', (e) => {
           const target = e.target as HTMLImageElement;
@@ -67,48 +78,100 @@ if (images.length === 0) {
           lightboxImg.alt = target.alt;
           
           lightbox.showModal();
-          lightbox.style.display = 'flex'; // Ensure flex layout
-          document.body.style.overflow = 'hidden'; // Prevent background scrolling
+          lightbox.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
         });
       });
 
-      // Close Lightbox function
       const closeLightbox = () => {
         lightbox.close();
         lightbox.style.display = 'none';
         document.body.style.overflow = '';
-        setTimeout(() => { lightboxImg.src = ''; }, 300); // Clear after animation
+        setTimeout(() => { lightboxImg.src = ''; }, 300);
       };
 
-      // Close on click outside or on image wrapper
       lightbox.addEventListener('click', (e) => {
         if (e.target === lightbox || (e.target as HTMLElement).closest('.relative')) {
-           // Allow closing when clicking the background area
            if (e.target !== closeBtn && !(e.target as HTMLElement).closest('#lightbox-close')) {
              closeLightbox();
            }
         }
       });
 
-      // Close on button click explicitly
       closeBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         closeLightbox();
       });
     }
+
+    // Slider controls logic
+    const track = document.getElementById('gallery-track');
+    const prevBtn = document.getElementById('slide-prev');
+    const nextBtn = document.getElementById('slide-next');
+
+    if (track && prevBtn && nextBtn) {
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
+      });
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
+      });
+
+      const updateButtons = () => {
+        const scrollLeft = track.scrollLeft;
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        
+        if (maxScroll <= 5) {
+          prevBtn.classList.add('hidden');
+          nextBtn.classList.add('hidden');
+          return;
+        } else {
+          prevBtn.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+        }
+
+        if (scrollLeft <= 5) {
+          prevBtn.style.opacity = '0.2';
+          prevBtn.style.pointerEvents = 'none';
+        } else {
+          prevBtn.style.opacity = '1';
+          prevBtn.style.pointerEvents = 'auto';
+        }
+
+        if (scrollLeft >= maxScroll - 5) {
+          nextBtn.style.opacity = '0.2';
+          nextBtn.style.pointerEvents = 'none';
+        } else {
+          nextBtn.style.opacity = '1';
+          nextBtn.style.pointerEvents = 'auto';
+        }
+      };
+
+      track.addEventListener('scroll', updateButtons);
+      window.addEventListener('resize', updateButtons);
+      setTimeout(updateButtons, 200);
+    }
   }
 
   // Run on first load and after Astro page transitions
-  document.addEventListener('astro:page-load', setupLightbox);
-  // Fallback for non-view-transitions
+  document.addEventListener('astro:page-load', setupGallery);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupLightbox);
+    document.addEventListener('DOMContentLoaded', setupGallery);
   } else {
-    setupLightbox();
+    setupGallery();
   }
 </script>
 
 <style>
+  /* Hides scrollbars for slide track */
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   dialog::backdrop {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);

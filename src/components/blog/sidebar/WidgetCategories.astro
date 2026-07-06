@@ -16,18 +16,18 @@ const categoryCounts = posts.reduce((acc, post) => {
 const sortedCategories = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1]);
 ---
 
-<div class="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 shadow-sm">
-  <div class="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
-    <div class="w-1.5 h-6 bg-blue-600 rounded-full"></div>
-    <h3 class="text-lg font-bold text-gray-900 tracking-tight">หมวดหมู่</h3>
+<div class="bg-white border border-[#e5e3db]/60 p-6 sm:p-8 rounded-none shadow-none">
+  <div class="flex items-center gap-3 mb-6 pb-4 border-b border-[#e5e3db]/60">
+    <span class="text-[#d0ba99]">✦</span>
+    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-900">หมวดหมู่</h3>
   </div>
   
   <ul class="flex flex-col gap-3">
     {sortedCategories.map(([category, count]) => (
       <li>
-        <a href={`/category/${category}`} class="group flex items-center justify-between text-gray-600 hover:text-blue-600 transition-colors">
-          <span class="font-medium group-hover:-translate-y-0.5 transition-transform">{category}</span>
-          <span class="bg-gray-50 text-gray-500 text-xs font-bold px-2.5 py-0.5 rounded-full group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
+        <a href={`/category/${category}`} class="group flex items-center justify-between text-gray-600 hover:text-[#3d4536] transition-colors duration-300 no-underline">
+          <span class="text-xs font-medium">{category}</span>
+          <span class="bg-[#faf9f6]/95 border border-[#3d4536]/20 text-[#3d4536] text-[0.62rem] font-mono font-bold px-2.5 py-0.5 rounded-none group-hover:border-[#3d4536] transition-colors duration-300">
             {count}
           </span>
         </a>

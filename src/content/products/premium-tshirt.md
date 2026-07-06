@@ -5,10 +5,8 @@ price: 490
 image: "../../assets/home/T-Shirts_Collection.png"
 imageAlt: "เสื้อยืดคอตตอน 100% เกรดพรีเมียมหลากสี ตัวอย่างงานรับผลิตจากโรงงานเสื้อแท้"
 gallery: 
-  - "../../assets/home/T-Shirts_Collection.png"
-  - "../../assets/home/Polo-Shirts_Collection.png"
-  - "../../assets/home/Sportswear_Collection.png"
-  - "../../assets/home/Lookbook-Model.png"
+  - "../../assets/home/tshirt_back.png"
+  - "../../assets/home/tshirt_side.png"
 colors: ["#000000", "#FFFFFF", "#1E3A8A", "#9CA3AF"]
 sizes: ["S", "M", "L", "XL"]
 tags: ["t-shirt", "premium", "cotton"]

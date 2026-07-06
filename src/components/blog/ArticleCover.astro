@@ -12,7 +12,7 @@ const { cover, alt } = Astro.props;
 ---
 
 {cover ? (
-  <div class="max-w-5xl mx-auto mb-16 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-xl aspect-video bg-gray-100">
+  <div class="max-w-5xl mx-auto mb-16 rounded-none overflow-hidden border border-[#e5e3db]/85 aspect-video bg-gray-100 shadow-none">
     {/* รูปหน้าปกคือ LCP — โหลดทันทีและให้ priority สูง */}
     <Image
       src={cover}
@@ -25,7 +25,7 @@ const { cover, alt } = Astro.props;
     />
   </div>
 ) : (
-  <div class="max-w-5xl mx-auto mb-16 rounded-[2rem] sm:rounded-[3rem] overflow-hidden shadow-xl aspect-video bg-gray-100 flex items-center justify-center">
+  <div class="max-w-5xl mx-auto mb-16 rounded-none overflow-hidden border border-[#e5e3db]/85 aspect-video bg-gray-100 shadow-none flex items-center justify-center">
     <span class="text-gray-400">ไม่มีรูปภาพหน้าปก</span>
   </div>
 )}
